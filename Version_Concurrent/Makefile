@@ -1,7 +1,7 @@
 CC = gcc
 LD = gcc
-CFLAGS = -g -O3 -pg -Wall -pedantic -c
-LDFLAGS = -O3 -pg -o
+CFLAGS = -g -O3 -pg -Wall -pedantic -pthread -c
+LDFLAGS = -O3 -pg -pthread -o
 
 # libraries
 LIBS = -L. -lm
@@ -23,8 +23,7 @@ endif
 all:	AntTspCon$(EXE)
 
 OBJ = AntTspCon.o Ant.o Tsp.o
-
-AntTspSec$(EXE):	$(OBJ)
+AntTspCon$(EXE):        $(OBJ)
 		$(LD) $(OBJ) $(LIBS) $(LDFLAGS) $@
 
 %.o: 	%.c %.h

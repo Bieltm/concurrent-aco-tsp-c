@@ -7,6 +7,8 @@
 
 #include "Ant.h"
 
+TAnt MejorHormiga;
+
 // Prototipos Funciones:
 
 //Estructura del fils
@@ -17,12 +19,28 @@ typedef struct{
     unsigned int randseed;
 } DadesFil;
 
+static void *ProcesarFormigues(void *arg){
+        DadesFil *dades = (DadesFil *)arg;
+        int inici = dades->f_inici;
+        int final = dades->f_final;
+        for (int i = inici; i < final; i++){
+            memset(&(Hormigas[i]),0,sizeof(TAnt));
+             CrearSolucion(&(Hormigas[i]));
+             if(Hormigas[i].Longitud < MejorHormiga.Longitud){
+                 memcpy(&MejorHormiga,&(Hormigas[i]),sizeof(TAnt));
+                 MostrarHormiga(&MejorHormiga);
+                 printf("\n");
+                 }
+
+        }
+    return NULL;
+}
+
 int main(int argc, char **argv)
 {
     char *CiudadesFileName=NULL, *SolucionFileName=NULL;
     int NIteraciones=DN_ITERACIONES, NThreads=1;
     int par;
-    TAnt MejorHormiga;
 
     // Procesar argumentos
     if (argc > 11) {
@@ -79,52 +97,44 @@ int main(int argc, char **argv)
         exit(5);
     }
 
-    double inicio = clock();
+    double inicio = clock_gettime(CLOCK_MONOTONIC);
 
     MejorHormiga.Longitud = 1e30;
 
-    void *ProcesarFormigues(void *arg){
-        // Inicializar Hormigas
-        memset(&(Hormigas[k]),0,sizeof(TAnt));
+    if (NThreads < 1 || NThreads > NHormigas) {
+            fprintf(stderr, "Error: -t ha de ser entre 1 i el nombre de formigues.\n");
+            return 3;
+        }
+        pthread_t *tid = malloc(sizeof(pthread_t) * NThreads);
+        DadesFil  *dades = malloc(sizeof(DadesFil) * NThreads);
+        if (tid == NULL || dades == NULL) {
+            fprintf(stderr, "[Main] Error reserva memoria fils.\n");
+            exit(5);
+        }
 
-        // Se genear la solución de la hormiga
-        CrearSolucion(&(Hormigas[k]));
 
-                    // Se actualiza la mejor solución.
-            if(Hormigas[k].Longitud < MejorHormiga.Longitud){
-                memcpy(&MejorHormiga,&(Hormigas[k]),sizeof(TAnt));
-                printf("\nIter %d Mejor -> ",Iteracion);
-                MostrarHormiga(&MejorHormiga);
-                printf("\n");
+    int base = NHormigas / NThreads;
+        int resid = NHormigas % NThreads;
+        for (int i = 0; i < NThreads; i++) {
+            dades[i].id_fil   = i;
+            dades[i].f_inici  = i * base + (i < resid ? i : resid);
+            dades[i].f_final  = dades[i].f_inici + base + (i < resid ? 1 : 0);
+            dades[i].randseed = 5 + i;
+            if (pthread_create(&tid[i], NULL, ProcesarFormigues, &dades[i]) != 0) {
+                fprintf(stderr, "Error creant el fil %d.\n", i);
+                exit(6);
             }
-
         }
-
-    }
-    /* Bucle principal del algoritmo. Que ejecuta N Iteraciones. */
-    for(Iteracion=1; Iteracion<=NIteraciones; Iteracion++)
-    {
-        // Se procesan todas las hormigas en cada iteración
-        for(int k=0; k<NHormigas; k++)
-        {
-
+        for (int i = 0; i < NThreads; i++) {
+            if (pthread_join(tid[i], NULL) != 0) {
+                fprintf(stderr, "Error en join del fil %d.\n", i);
+                exit(7);
+            }
         }
-
-        // Se evaporan las feromonas.
-        EvaporarFeromonas();
-
-        // Se depositan nuevas feromonas asociadas con los nuevos caminos/soluciones.
-        DepositarFeromonas();
-
-        if(Iteracion % 100 == 0 || Iteracion == 1) {
-            printf("\rIter %d Mejor Camino ==>  %.1f.                                                                                   ",Iteracion, MejorHormiga.Longitud);
-            //MostrarHormiga(&MejorHormiga);
-        }
-    }
 
     // Mostramos mejor solución por pantalla.
-    double t = (double)(clock() - inicio) / CLOCKS_PER_SEC;
-    printf("\n[TSP] Tiempo requerido solventar TSP con %d ciudades: %05.6f secs con %d hormigas, %d Threads y %d iteraciones.\n", NCiudades, t, NHormigas, NThreads, Iteracion-1);
+    double t = (double)(clock_gettime(CLOCK_MONOTONIC) - inicio) / CLOCKS_PER_SEC;
+    printf("\n[TSP] Tiempo requerido solventar TSP con %d ciudades: %05.6f secs con %d hormigas, %d Threads y %d iteraciones.\n", NCiudades, t, NHormigas, NThreads, NIteraciones);
     printf("      Mejor solución encontrada con longitud %.1f:",MejorHormiga.Longitud);
     MostrarHormiga(&MejorHormiga);
     printf("\n");
@@ -137,10 +147,12 @@ int main(int argc, char **argv)
             fprintf(stderr, "Error abrir fichero solución %s.\n",SolucionFileName);
             return 2;
         }
-        fprintf(f,"\n[TSP] Tiempo requerido solventar TSP con %d ciudades: %05.6f secs con %d hormigas, %d Threads y %d iteraciones.\n", NCiudades, t, NHormigas, NThreads, Iteracion-1);
+        fprintf(f,"\n[TSP] Tiempo requerido solventar TSP con %d ciudades: %05.6f secs con %d hormigas, %d Threads y %d iteraciones.\n", NCiudades, t, NHormigas, NThreads, NIteraciones);
         fprintf(f,"      Mejor solución encontrada con longitud %.1f:",MejorHormiga.Longitud);
         MostrarHormigaFichero(&MejorHormiga, f);
     }
 
+    free(tid);
+    free(dades);
     return 0;
 }
