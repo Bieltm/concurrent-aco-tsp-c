@@ -1,6 +1,15 @@
-//
-// Created by Fernando Cores Prado on 22/07/2026.
-//
+/*
+ * Sistemes Concurrents i Paral·lels - Pràctica 2
+ * Grau en Enginyeria Informàtica
+ *
+ * Autors:
+ *   Nom Cognom1 Cognom2 - NIF: 12345678X
+ *   Nom Cognom1 Cognom2 - NIF: 87654321Y
+ *
+ * Fitxer: Ant.c
+ * Descripció: Funcions de l'algorisme ACO (construcció de solucions,
+ *             dipòsit i evaporació de feromones).
+ */
 
 #include <stdlib.h>
 #include <math.h>
@@ -19,14 +28,12 @@ int NHormigas=DN_HORMIGAS, Iteracion;
     2. Va seleccionando ciudades.
     3. Calcula la longitud final.
 */
-void CrearSolucion(PtrAnt ant)
+void CrearSolucion(PtrAnt ant, unsigned int *seed)
 {
     for(int i=0; i < NCiudades; i++)
         ant->Visitado[i] = 0;
 
-    if (0 && Iteracion == 88 && (ant-Hormigas)==2)
-        printf("Error  ");
-    int start = rand() % NCiudades;
+    int start = rand_r(seed) % NCiudades;
 
     ant->Camino[0] = start;
     ant->Visitado[start] = 1;
@@ -38,7 +45,7 @@ void CrearSolucion(PtrAnt ant)
 
     for(int step=1; step < NCiudades; step++)
     {
-        int next = EscogerSiguienteCiudad(ant, current);
+        int next = EscogerSiguienteCiudad(ant, current, seed);
 
         ant->Camino[step] = next;
         ant->Visitado[next] = 1;
@@ -57,14 +64,14 @@ void CrearSolucion(PtrAnt ant)
    donde:  τ = feromona, η = 1/distancia
 */
 
-int EscogerSiguienteCiudad(PtrAnt ant, int current)
+int EscogerSiguienteCiudad(PtrAnt ant, int current, unsigned int *seed)
 {
     double probabilities[DMAX_CIUDADES];
     double total = 0.0;
 
     // Implementación la exploración ε-greedy. A la hora de escoger la siguiente ciudad existe una probabilidad de DProbAletoria
     // de seleccionarla aleatoriamente.
-    if (random_double()<DProbAletoria)
+    if (random_double(seed)<DProbAletoria)
         return SeleccionarCiudadNoVisitadaMasCercana(ant,current);
 
     // Calculamos probabilidades selección
@@ -92,7 +99,7 @@ int EscogerSiguienteCiudad(PtrAnt ant, int current)
     }
 
     // Seleccionamos ciudad en función de la probabilidad calculada y el metodo de la ruleta.
-    double r = (random_double()+1e-40) * total;
+    double r = (random_double(seed)+1e-40) * total;
     double cumulative = 0.0;
 
     for(int j=0; j<NCiudades; j++)
@@ -109,7 +116,7 @@ int EscogerSiguienteCiudad(PtrAnt ant, int current)
 
 
 /* Seleccionar ciudad aleatoriamente */
-int SeleccionarAleatoriamenteCiudadNoVisitada(PtrAnt ant)
+int SeleccionarAleatoriamenteCiudadNoVisitada(PtrAnt ant, unsigned int *seed)
 {
     int candidatos[NCiudades];
     int count = 0;
@@ -123,7 +130,7 @@ int SeleccionarAleatoriamenteCiudadNoVisitada(PtrAnt ant)
     if(count == 0)
         return -1;
 
-    return candidatos[rand() % count];
+    return candidatos[rand_r(seed) % count];
 }
 
 
@@ -163,29 +170,30 @@ void EvaporarFeromonas(void)
     }
 }
 
-/* Cada hormiga refuerza las aristas utilizadas en su solución. Las rutas más cortas depositan
-   más cantidad de feromona. */
+void DepositarFeromonasHormiga(PtrAnt ant)
+{
+    double contribution = DQ / ant->Longitud;
 
+    for(int i=0; i < NCiudades; i++)
+    {
+        int from = ant->Camino[i];
+        int to = ant->Camino[(i + 1) % NCiudades];
+
+        MatrizFeromonas[from][to] += contribution;
+        if (MatrizFeromonas[from][to] > DTAU_MAX)
+            MatrizFeromonas[from][to] = DTAU_MAX;
+
+        MatrizFeromonas[to][from] += contribution;
+        if (MatrizFeromonas[to][from] > DTAU_MAX)
+            MatrizFeromonas[to][from] = DTAU_MAX;
+    }
+}
+
+/* Deposita les feromones de totes les formigues (versió seqüencial). */
 void DepositarFeromonas(void)
 {
     for(int k=0; k<NHormigas; k++)
-    {
-        double contribution = DQ / Hormigas[k].Longitud;
-
-        for(int i=0; i < NCiudades; i++)
-        {
-            int from = Hormigas[k].Camino[i];
-            int to = Hormigas[k].Camino[(i + 1) % NCiudades];
-
-            MatrizFeromonas[from][to] += contribution;
-            if (MatrizFeromonas[from][to] > DTAU_MAX)
-                MatrizFeromonas[from][to] = DTAU_MAX;
-
-            MatrizFeromonas[to][from] += contribution;
-            if (MatrizFeromonas[to][from] > DTAU_MAX)
-                MatrizFeromonas[to][from] = DTAU_MAX;
-        }
-    }
+        DepositarFeromonasHormiga(&Hormigas[k]);
 }
 
 

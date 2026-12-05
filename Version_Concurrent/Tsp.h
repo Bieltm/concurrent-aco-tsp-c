@@ -1,6 +1,15 @@
-//
-// Created by Fernando Cores Prado on 22/07/2026.
-//
+/*
+ * Sistemes Concurrents i Paral·lels - Pràctica 2
+ * Grau en Enginyeria Informàtica
+ *
+ * Autors:
+ *   Nom Cognom1 Cognom2 - NIF: 12345678X
+ *   Nom Cognom1 Cognom2 - NIF: 87654321Y
+ *
+ * Fitxer: Tsp.h
+ * Descripció: Funcions de l'algorisme ACO (construcció de solucions,
+ *             dipòsit i evaporació de feromones).
+ */
 
 #ifndef ANTTSP_CITIES_H
 #define ANTTSP_CITIES_H
@@ -20,7 +29,7 @@ void Inicializar_Ciudades_Fichero(char *fic_ciudades);
 void LeerMatriz (char* fic_ciudades);
 void Inicializar_Ciudades_Random(void);
 int random_int(int begin, int end);
-double random_double(void);
+double random_double(unsigned int *seed);
 // Gestión memoria.
 double** ReservarMatriz(unsigned int ciudades);
 void LiberarMatrizDistancias(double** m);

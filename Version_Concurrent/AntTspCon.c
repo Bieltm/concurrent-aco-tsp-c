@@ -1,3 +1,16 @@
+/*
+ * Sistemes Concurrents i Paral·lels - Pràctica 2
+ * Grau en Enginyeria Informàtica
+ *
+ * Autors:
+ *   Nom Cognom1 Cognom2 - NIF: 12345678X
+ *   Nom Cognom1 Cognom2 - NIF: 87654321Y
+ *
+ * Fitxer: AntTspCon.c
+ * Descripció: Funcions de l'algorisme ACO (construcció de solucions,
+ *             dipòsit i evaporació de feromones).
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -23,9 +36,10 @@ static void *ProcesarFormigues(void *arg){
         DadesFil *dades = (DadesFil *)arg;
         int inici = dades->f_inici;
         int final = dades->f_final;
+        unsigned int seed = dades->randseed;
         for (int i = inici; i < final; i++){
             memset(&(Hormigas[i]),0,sizeof(TAnt));
-             CrearSolucion(&(Hormigas[i]));
+             CrearSolucion(&(Hormigas[i]), &seed);
              if(Hormigas[i].Longitud < MejorHormiga.Longitud){
                  memcpy(&MejorHormiga,&(Hormigas[i]),sizeof(TAnt));
                  MostrarHormiga(&MejorHormiga);
@@ -35,7 +49,13 @@ static void *ProcesarFormigues(void *arg){
         }
     return NULL;
 }
-
+/* Retorna el temps real (monotònic) en segons. */
+static double TempsReal(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return ts.tv_sec + ts.tv_nsec / 1e9;
+}
 int main(int argc, char **argv)
 {
     char *CiudadesFileName=NULL, *SolucionFileName=NULL;
@@ -97,7 +117,7 @@ int main(int argc, char **argv)
         exit(5);
     }
 
-    double inicio = clock_gettime(CLOCK_MONOTONIC);
+    double inicio = TempsReal();
 
     MejorHormiga.Longitud = 1e30;
 
@@ -133,7 +153,7 @@ int main(int argc, char **argv)
         }
 
     // Mostramos mejor solución por pantalla.
-    double t = (double)(clock_gettime(CLOCK_MONOTONIC) - inicio) / CLOCKS_PER_SEC;
+    double t = TempsReal() - inicio;
     printf("\n[TSP] Tiempo requerido solventar TSP con %d ciudades: %05.6f secs con %d hormigas, %d Threads y %d iteraciones.\n", NCiudades, t, NHormigas, NThreads, NIteraciones);
     printf("      Mejor solución encontrada con longitud %.1f:",MejorHormiga.Longitud);
     MostrarHormiga(&MejorHormiga);

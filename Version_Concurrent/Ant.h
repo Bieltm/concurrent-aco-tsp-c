@@ -1,6 +1,15 @@
-//
-// Created by Fernando Cores Prado on 21/07/2026.
-//
+/*
+ * Sistemes Concurrents i Paral·lels - Pràctica 2
+ * Grau en Enginyeria Informàtica
+ *
+ * Autors:
+ *   Nom Cognom1 Cognom2 - NIF: 12345678X
+ *   Nom Cognom1 Cognom2 - NIF: 87654321Y
+ *
+ * Fitxer: Ant.h
+ * Descripció: Funcions de l'algorisme ACO (construcció de solucions,
+ *             dipòsit i evaporació de feromones).
+ */
 
 #ifndef TSP_H
 #define TSP_H
@@ -41,14 +50,14 @@ extern PtrAnt Hormigas;
 extern int NHormigas, Iteracion;
 
 // Prototipos Funciones.
-void CrearSolucion(PtrAnt ant);
-int EscogerSiguienteCiudad(PtrAnt ant, int current);
+void CrearSolucion(PtrAnt ant, unsigned int *seed);
+int EscogerSiguienteCiudad(PtrAnt ant, int current, unsigned int *seed);
 int EscogerSiguienteCiudad2(PtrAnt ant, int current);
-int SeleccionarAleatoriamenteCiudadNoVisitada(PtrAnt ant);
+int SeleccionarAleatoriamenteCiudadNoVisitada(PtrAnt ant, unsigned int *seed);
 int SeleccionarCiudadNoVisitadaMasCercana(PtrAnt ant, int current);
 void EvaporarFeromonas(void);
-void DepositarFeromonas(void);
-void MostrarHormiga(PtrAnt ant);
+void DepositarFeromonasHormiga(PtrAnt ant);
+void DepositarFeromonas(void);void MostrarHormiga(PtrAnt ant);
 void MostrarHormigaFichero(PtrAnt ant, FILE* fic);
 
 #endif //TSP_H

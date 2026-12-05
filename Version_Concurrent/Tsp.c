@@ -1,6 +1,15 @@
-//
-// Created by Fernando Cores Prado on 22/07/2026.
-//
+/*
+ * Sistemes Concurrents i Paral·lels - Pràctica 2
+ * Grau en Enginyeria Informàtica
+ *
+ * Autors:
+ *   Nom Cognom1 Cognom2 - NIF: 12345678X
+ *   Nom Cognom1 Cognom2 - NIF: 87654321Y
+ *
+ * Fitxer: Tsp.c
+ * Descripció: Funcions de l'algorisme ACO (construcció de solucions,
+ *             dipòsit i evaporació de feromones).
+ */
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -95,7 +104,7 @@ int random_int(int begin, int end) {
 }
 
 /* Devuelve un número real en el intervalo [0,1]. */
-double random_double(void) {
+double random_double(unsigned int *seed) {
     return (double)rand() / RAND_MAX;
 }
 
