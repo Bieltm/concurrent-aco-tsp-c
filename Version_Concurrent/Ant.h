@@ -56,8 +56,11 @@ int EscogerSiguienteCiudad2(PtrAnt ant, int current);
 int SeleccionarAleatoriamenteCiudadNoVisitada(PtrAnt ant, unsigned int *seed);
 int SeleccionarCiudadNoVisitadaMasCercana(PtrAnt ant, int current);
 void EvaporarFeromonas(void);
+/* Deposita feromona a les arestes de la ruta d'UNA formiga (límits MAX-MIN).
+   NO fa lock: qui la crida ha de protegir la matriu amb mutex. */
 void DepositarFeromonasHormiga(PtrAnt ant);
-void DepositarFeromonas(void);void MostrarHormiga(PtrAnt ant);
+void DepositarFeromonas(void);
+void MostrarHormiga(PtrAnt ant);
 void MostrarHormigaFichero(PtrAnt ant, FILE* fic);
 
 #endif //TSP_H
