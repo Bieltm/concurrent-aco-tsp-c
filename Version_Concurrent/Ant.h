@@ -1,16 +1,3 @@
-/*
- * Sistemes Concurrents i Paral·lels - Pràctica 2
- * Grau en Enginyeria Informàtica
- *
- * Autors:
- *   Biel Torruella Mayos - NIF: 48056410A
- *   Pau Tarazaga Carcare - NIF: 49263129G
- *
- * Fitxer: Ant.h
- * Descripció: Funcions de l'algorisme ACO (construcció de solucions,
- *             dipòsit i evaporació de feromones).
- */
-
 #ifndef TSP_H
 #define TSP_H
 
