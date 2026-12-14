@@ -105,7 +105,7 @@ int random_int(int begin, int end) {
 
 /* Devuelve un número real en el intervalo [0,1]. */
 double random_double(unsigned int *seed) {
-    return (double)rand() / RAND_MAX;
+    return (double)rand_r(seed) / RAND_MAX;
 }
 
 
