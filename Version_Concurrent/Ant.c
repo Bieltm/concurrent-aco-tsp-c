@@ -72,7 +72,7 @@ int EscogerSiguienteCiudad(PtrAnt ant, int current, unsigned int *seed)
     // Implementación la exploración ε-greedy. A la hora de escoger la siguiente ciudad existe una probabilidad de DProbAletoria
     // de seleccionarla aleatoriamente.
     if (random_double(seed)<DProbAletoria)
-        return SeleccionarCiudadNoVisitadaMasCercana(ant,current);
+        return SeleccionarAleatoriamenteCiudadNoVisitada(ant,seed);
 
     // Calculamos probabilidades selección
     for(int j=0; j<NCiudades; j++)
