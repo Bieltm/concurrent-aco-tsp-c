@@ -3,8 +3,8 @@
  * Grau en Enginyeria Informàtica
  *
  * Autors:
- *   Nom Cognom1 Cognom2 - NIF: 12345678X
- *   Nom Cognom1 Cognom2 - NIF: 87654321Y
+ *   Biel Torruella Mayos - NIF: 48056410A
+ *   Pau Tarazaga Carcare - NIF: 49263129G
  *
  * Fitxer: AntTspCon.c
  * Descripció: Funcions de l'algorisme ACO (construcció de solucions,
