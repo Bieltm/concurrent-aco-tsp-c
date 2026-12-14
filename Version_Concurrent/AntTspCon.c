@@ -133,7 +133,7 @@ int main(int argc, char **argv)
         }
 
 
-    int base = NHormigas / NThreads;
+        int base = NHormigas / NThreads;
         int resid = NHormigas % NThreads;
         for (int i = 0; i < NThreads; i++) {
             dades[i].id_fil   = i;
